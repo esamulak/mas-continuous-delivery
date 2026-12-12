@@ -1,0 +1,16 @@
+### Helm ###
+charts/*/charts/
+*.tgz
+
+### Kubernetes ###
+kubeconfig
+*.kubeconfig
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### VS Code ###
+.vscode/
