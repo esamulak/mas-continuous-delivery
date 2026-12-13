@@ -2,44 +2,48 @@
 
 ## What it is
 
-CI/CD and Kubernetes configuration for deploying the whole MAS application to a single Azure AKS cluster.
+Continuous delivery of the whole MAS application to the DEV, STAGE and PROD environments.
 
 ## Tech stack
 
-- Azure AKS (Free tier), one cluster
+- Azure AKS
+- Azure Key Vault
 - Helm
-- Envoy Gateway (Gateway API)
-- cert-manager with Let's Encrypt
-- External Secrets Operator with Azure Key Vault
-- RabbitMQ Cluster Operator
+- Envoy Gateway
 - GitHub Actions
-- GitHub Container Registry
 
 ## Project structure
 
 ```
-cluster/                                  # installed once per cluster: add-ons, gateway, secret store
+cluster/                                  # installed once per cluster
+└── azure/                                # Azure-specific configuration
 charts/
-├── mas-service/                          # Helm chart of every Spring Boot application
-└── mas-autotests/                        # Helm chart of the mas-autotests Job
+├── mas-backend-services/                 # Helm chart of mas-backend-services
+├── mas-frontend/                         # Helm chart of mas-frontend
+└── mas-autotests/                        # Helm chart of mas-autotests
 environments/
-├── dev/                                  # manual testing, no mas-autotests
-├── stage/                                # mas-autotests with WireMock
+├── dev/                                  # manual testing
+├── stage/                                # automated tests
 └── prod/                                 # production
-.github/workflows/                        # GitHub Actions
+.github/workflows/                        # CI/CD pipelines
 ```
 
 ## Code style
 
-- Keep everything cloud-agnostic plain Kubernetes; Azure appears only in `cluster/secret-store.yaml`.
+- Keep everything cloud-agnostic plain Kubernetes; put everything Azure-specific in `cluster/azure/`.
 - Run external systems (RabbitMQ, WireMock) in the cluster, not as cloud services.
-- Keep secrets in Azure Key Vault; never commit secrets.
+- Expose only `mas-frontend` publicly; keep backend services cluster-internal.
+- Keep secrets in an external secret store or let operators generate them in the cluster; never commit secrets.
 - Put defaults in charts; put only differences in `environments/<env>/`.
+- Keep fixed settings (probes, security context, port) in templates; expose in values.yaml only what environments change.
 - One file per component in `environments/<env>/`, named after the component, the same in every environment.
 - Put everything that must survive deleting an environment in `cluster/`.
 - DEV and STAGE are created from scratch and deleted; never both at once. PROD is updated with a rolling update.
-- Prefer free and open source solutions and the cheapest sufficient Azure resources.
-- Prefer the simplest solution that works.
+- Omit fields that equal Kubernetes or Helm defaults.
+- Add configuration only when it is needed now.
+- Do not write comments in files, except in Project structure.
+- Prefer free and open source solutions and the cheapest sufficient cloud resources.
+- Prefer the simplest solution that follows established best practices proven in commercial projects.
 
 ## Workflow
 
