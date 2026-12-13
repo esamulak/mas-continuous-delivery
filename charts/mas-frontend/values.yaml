@@ -11,7 +11,5 @@ resources:
   limits:
     memory: 384Mi
 
-host: ""
-
 env:
   JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"

@@ -38,7 +38,8 @@ environments/
 - Keep fixed settings (probes, security context, port) in templates; expose in values.yaml only what environments change.
 - One file per component in `environments/<env>/`, named after the component, the same in every environment.
 - Put everything that must survive deleting an environment in `cluster/`.
-- DEV and STAGE are created from scratch and deleted; never both at once. PROD is updated with a rolling update.
+- Run only one environment at a time.
+- Create DEV and STAGE from scratch and delete them when done; start and stop PROD keeping its data.
 - Omit fields that equal Kubernetes or Helm defaults.
 - Add configuration only when it is needed now.
 - Do not write comments in files, except in Project structure.

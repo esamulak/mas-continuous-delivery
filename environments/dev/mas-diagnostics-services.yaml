@@ -1,0 +1,9 @@
+image:
+  repository: ghcr.io/esamulak/mas-diagnostics-services
+
+env:
+  RABBITMQ_HOST: rabbitmq
+
+secretRefs:
+  RABBITMQ_USERNAME: { secret: rabbitmq-default-user, key: username }
+  RABBITMQ_PASSWORD: { secret: rabbitmq-default-user, key: password }

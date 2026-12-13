@@ -8,8 +8,6 @@ spec:
   parentRefs:
     - name: mas
       namespace: envoy-gateway-system
-  hostnames:
-    - {{ required "host is required" .Values.host | quote }}
   rules:
     - backendRefs:
         - name: {{ .Release.Name }}
