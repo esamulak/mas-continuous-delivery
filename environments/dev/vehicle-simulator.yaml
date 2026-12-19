@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/esamulak/vehicle-simulator
+
+env:
+  RABBITMQ_HOST: rabbitmq
+
+secretRefs:
+  RABBITMQ_USERNAME: { secret: rabbitmq-default-user, key: username }
+  RABBITMQ_PASSWORD: { secret: rabbitmq-default-user, key: password }
+
+config:
+  simulator:
+    stubs:
+      - request: vehicle.ignition.request
+        response: vehicle.ignition.response
+        type: VehicleIgnition
+        body: '{"status":"ON"}'

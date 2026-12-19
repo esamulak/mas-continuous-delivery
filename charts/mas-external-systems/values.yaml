@@ -1,0 +1,17 @@
+image:
+  repository: ""
+  tag: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 256Mi
+
+env:
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+
+secretRefs: {}
+
+config: {}
