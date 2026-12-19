@@ -11,7 +11,6 @@ secretRefs:
 config:
   simulator:
     stubs:
-      - request: vehicle.ignition.request
-        response: vehicle.ignition.response
-        type: VehicleIgnition
+      - request: vehicle/ignition/request
+        response: vehicle/ignition/response
         body: '{"status":"ON"}'
