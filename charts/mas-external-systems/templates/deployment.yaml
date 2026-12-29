@@ -44,16 +44,16 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:
             httpGet:
-              path: /actuator/health/liveness
+              path: /api/external/{{ .Release.Name }}/actuator/health/liveness
               port: http
             failureThreshold: 30
           livenessProbe:
             httpGet:
-              path: /actuator/health/liveness
+              path: /api/external/{{ .Release.Name }}/actuator/health/liveness
               port: http
           readinessProbe:
             httpGet:
-              path: /actuator/health/readiness
+              path: /api/external/{{ .Release.Name }}/actuator/health/readiness
               port: http
           securityContext:
             allowPrivilegeEscalation: false
