@@ -26,6 +26,9 @@ jobs:
           --node-vm-size Standard_D2as_v5
           --node-osdisk-size 32
           --max-pods 110
+          --enable-addons monitoring
+          --workspace-resource-id "$(az monitor log-analytics workspace show --resource-group mas --workspace-name mas-logs --query id --output tsv)"
+          --data-collection-settings cluster/azure/logs.json
           --output none
       - run: az aks get-credentials --resource-group mas --name mas
       - run: >
