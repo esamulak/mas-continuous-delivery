@@ -2,6 +2,10 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [dev, stage]
 
 permissions:
   contents: read
@@ -10,7 +14,9 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: dev
+    environment: ${{ inputs.environment }}
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v7
       - uses: azure/login@v3
@@ -21,15 +27,20 @@ jobs:
       - run: az aks get-credentials --resource-group mas --name mas
       - run: >
           helm upgrade --install rabbitmq charts/rabbitmq
-          --namespace mas-dev
+          --namespace "mas-$ENVIRONMENT"
           --create-namespace
-          --values environments/dev/rabbitmq.yaml
+          --values "environments/$ENVIRONMENT/rabbitmq.yaml"
           --wait
       - run: |
           deploy() {
+            values="environments/$ENVIRONMENT/$1.yaml"
+            [ -f "$values" ] || return 0
             tag="$(git ls-remote "https://github.com/${{ github.repository_owner }}/$3" refs/heads/develop | cut -f1)"
-            helm upgrade --install "$1" "charts/$2" --namespace mas-dev --values "environments/dev/$1.yaml" --set "image.tag=$tag" --wait
+            helm upgrade --install "$1" "charts/$2" --namespace "mas-$ENVIRONMENT" --values "$values" --set "image.tag=$tag" --wait
           }
           deploy vehicle-simulator mas-external-systems mas-external-systems
           deploy mas-diagnostics-services mas-backend-services mas-diagnostics-services
           deploy mas-frontend mas-frontend mas-frontend
+          deploy mas-autotests mas-autotests mas-autotests
+      - if: inputs.environment == 'stage'
+        run: helm test mas-autotests --namespace "mas-$ENVIRONMENT" --logs

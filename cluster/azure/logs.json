@@ -1,7 +1,7 @@
 {
   "interval": "1m",
   "namespaceFilteringMode": "Include",
-  "namespaces": ["mas-dev"],
+  "namespaces": ["mas-dev", "mas-stage"],
   "enableContainerLogV2": true,
   "streams": ["Microsoft-ContainerLogV2", "Microsoft-KubeEvents"]
 }
