@@ -38,6 +38,7 @@ environments/
 - Keep secrets in an external secret store as `<namespace>-<name>` and sync them with External Secrets Operator; never commit secrets.
 - Put defaults in charts; put only differences in `environments/<env>/`.
 - Keep fixed settings (probes, security context, port) in templates; expose in values.yaml only what environments change.
+- Set `enableServiceLinks: false` in every application chart.
 - One file per component in `environments/<env>/`, named after the component, the same in every environment.
 - Deploy a component to an environment only if it has a file in `environments/<env>/`; leave the file empty when chart defaults suffice.
 - Put everything that must survive deleting an environment in `cluster/`.

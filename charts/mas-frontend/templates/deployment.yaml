@@ -15,6 +15,7 @@ spec:
         {{- include "mas-frontend.labels" . | nindent 8 }}
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

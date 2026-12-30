@@ -16,6 +16,7 @@ spec:
         {{- include "mas-external-systems.labels" . | nindent 8 }}
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
