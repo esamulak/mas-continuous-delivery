@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: dev
     steps:
+      - uses: actions/checkout@v7
       - uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -26,3 +27,24 @@ jobs:
           --node-osdisk-size 32
           --max-pods 110
           --output none
+      - run: az aks get-credentials --resource-group mas --name mas
+      - run: >
+          helm upgrade --install external-secrets
+          oci://ghcr.io/external-secrets/charts/external-secrets
+          --version 3.0.0
+          --namespace external-secrets
+          --create-namespace
+          --wait
+      - run: >
+          az identity federated-credential create
+          --resource-group mas
+          --identity-name mas-external-secrets
+          --name mas
+          --issuer "$(az aks show --resource-group mas --name mas --query oidcIssuerProfile.issuerUrl --output tsv)"
+          --subject system:serviceaccount:external-secrets:secret-store
+          --output none
+      - run: |
+          export CLIENT_ID="$(az identity show --resource-group mas --name mas-external-secrets --query clientId --output tsv)"
+          envsubst < cluster/azure/secret-store.yaml | kubectl apply --filename -
+        env:
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
