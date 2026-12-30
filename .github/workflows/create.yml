@@ -56,3 +56,14 @@ jobs:
           --create-namespace
           --wait
       - run: kubectl apply --filename cluster/azure/envoy-proxy.yaml --filename cluster/gateway.yaml
+      - run: >
+          helm upgrade --install cert-manager
+          oci://quay.io/jetstack/charts/cert-manager
+          --version v1.22.0
+          --namespace cert-manager
+          --create-namespace
+          --set crds.enabled=true
+          --set config.gatewayAPI.enabled=true
+          --wait
+      - run: kubectl apply --filename cluster/issuer.yaml --filename cluster/azure/certificate.yaml
+      - run: kubectl wait --for=condition=Ready certificate/mas --namespace envoy-gateway-system --timeout=5m

@@ -8,6 +8,7 @@ spec:
   parentRefs:
     - name: mas
       namespace: envoy-gateway-system
+      sectionName: https
   rules:
     - backendRefs:
         - name: {{ .Release.Name }}
