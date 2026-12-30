@@ -1,0 +1,35 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: az aks get-credentials --resource-group mas --name mas
+      - run: >
+          helm upgrade --install rabbitmq charts/rabbitmq
+          --namespace mas-dev
+          --create-namespace
+          --values environments/dev/rabbitmq.yaml
+          --wait
+      - run: |
+          deploy() {
+            tag="$(git ls-remote "https://github.com/${{ github.repository_owner }}/$3" refs/heads/develop | cut -f1)"
+            helm upgrade --install "$1" "charts/$2" --namespace mas-dev --values "environments/dev/$1.yaml" --set "image.tag=$tag" --wait
+          }
+          deploy vehicle-simulator mas-external-systems mas-external-systems
+          deploy mas-diagnostics-services mas-backend-services mas-diagnostics-services
+          deploy mas-frontend mas-frontend mas-frontend
