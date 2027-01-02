@@ -1,5 +1,6 @@
 image:
   repository: ghcr.io/esamulak/mas-frontend
+  tag: 8e028a8f6802d2ceee4bb5b3f114bb021b95915d
 
 env:
   DIAGNOSTICS_SERVICE_URL: http://mas-diagnostics-services:8080

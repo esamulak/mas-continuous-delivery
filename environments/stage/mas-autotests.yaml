@@ -1,5 +1,6 @@
 image:
   repository: ghcr.io/esamulak/mas-autotests
+  tag: 7e5b57430ff2feb5d2c41b1b707b5d59d56704aa
 
 env:
   DIAGNOSTICS_SERVICE_URL: http://mas-diagnostics-services:8080
