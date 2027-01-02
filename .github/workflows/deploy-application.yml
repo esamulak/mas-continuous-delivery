@@ -35,11 +35,11 @@ jobs:
           deploy() {
             values="environments/$ENVIRONMENT/$1.yaml"
             [ -f "$values" ] || return 0
-            helm upgrade --install "$1" "charts/$2" --namespace "mas-$ENVIRONMENT" --values "$values" --wait
+            helm upgrade --install "$1" "$2" --namespace "mas-$ENVIRONMENT" --values "$values" --wait
           }
-          deploy vehicle-simulator mas-external-systems
-          deploy mas-diagnostics-services mas-backend-services
-          deploy mas-frontend mas-frontend
-          deploy mas-autotests mas-autotests
+          deploy vehicle-simulator charts/mas-external-systems
+          deploy mas-diagnostics-services charts/mas-backend-services
+          deploy mas-frontend charts/mas-frontend
+          deploy mas-autotests charts/mas-autotests
       - if: inputs.environment == 'stage'
         run: helm test mas-autotests --namespace "mas-$ENVIRONMENT" --logs
