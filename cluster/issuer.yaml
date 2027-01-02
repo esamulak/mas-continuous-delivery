@@ -13,5 +13,4 @@ spec:
           gatewayHTTPRoute:
             parentRefs:
               - name: mas
-                kind: Gateway
                 sectionName: http
