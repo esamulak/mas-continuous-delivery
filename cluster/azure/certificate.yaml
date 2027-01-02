@@ -1,0 +1,11 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mas
+  namespace: envoy-gateway-system
+spec:
+  secretName: mas-tls
+  dnsNames:
+    - es8it-mas.swedencentral.cloudapp.azure.com
+  issuerRef:
+    name: letsencrypt

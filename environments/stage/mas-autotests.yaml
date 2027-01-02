@@ -1,0 +1,6 @@
+image:
+  repository: ghcr.io/esamulak/mas-autotests
+
+env:
+  DIAGNOSTICS_SERVICE_URL: http://mas-diagnostics-services:8080
+  VEHICLE_SIMULATOR_URL: http://vehicle-simulator:8080/api/external/vehicle-simulator

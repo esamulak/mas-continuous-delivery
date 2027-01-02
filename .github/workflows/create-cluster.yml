@@ -1,0 +1,71 @@
+name: Create cluster
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - run: >
+          az aks create
+          --resource-group mas
+          --name mas
+          --node-count 1
+          --node-vm-size Standard_D2as_v5
+          --node-osdisk-size 32
+          --max-pods 110
+          --enable-addons monitoring
+          --workspace-resource-id "$(az monitor log-analytics workspace show --resource-group mas --workspace-name mas-logs --query id --output tsv)"
+          --data-collection-settings cluster/azure/logs.json
+          --output none
+      - run: az aks get-credentials --resource-group mas --name mas
+      - run: >
+          helm upgrade --install external-secrets
+          oci://ghcr.io/external-secrets/charts/external-secrets
+          --version 3.0.0
+          --namespace external-secrets
+          --create-namespace
+          --wait
+      - run: >
+          az identity federated-credential create
+          --resource-group mas
+          --identity-name mas-external-secrets
+          --name mas
+          --issuer "$(az aks show --resource-group mas --name mas --query oidcIssuerProfile.issuerUrl --output tsv)"
+          --subject system:serviceaccount:external-secrets:secret-store
+          --output none
+      - run: |
+          export CLIENT_ID="$(az identity show --resource-group mas --name mas-external-secrets --query clientId --output tsv)"
+          envsubst < cluster/azure/secret-store.yaml | kubectl apply --filename -
+        env:
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      - run: >
+          helm upgrade --install envoy-gateway
+          oci://docker.io/envoyproxy/gateway-helm
+          --version 1.10.1
+          --namespace envoy-gateway-system
+          --create-namespace
+          --wait
+      - run: kubectl apply --filename cluster/azure/envoy-proxy.yaml --filename cluster/gateway.yaml
+      - run: >
+          helm upgrade --install cert-manager
+          oci://quay.io/jetstack/charts/cert-manager
+          --version v1.22.0
+          --namespace cert-manager
+          --create-namespace
+          --set crds.enabled=true
+          --set config.gatewayAPI.enabled=true
+          --wait
+      - run: kubectl apply --filename cluster/issuer.yaml --filename cluster/azure/certificate.yaml
+      - run: kubectl wait --for=condition=Ready certificate/mas --namespace envoy-gateway-system --timeout=5m

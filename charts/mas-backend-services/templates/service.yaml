@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "mas-backend-services.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "mas-backend-services.selectorLabels" . | nindent 4 }}
+  ports:
+    - port: 8080
