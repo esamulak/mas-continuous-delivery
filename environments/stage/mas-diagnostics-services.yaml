@@ -1,5 +1,6 @@
 image:
   repository: ghcr.io/esamulak/mas-diagnostics-services
+  tag: a7a18ec693e9a74f48510b2dee7855365159762b
 
 env:
   RABBITMQ_HOST: rabbitmq

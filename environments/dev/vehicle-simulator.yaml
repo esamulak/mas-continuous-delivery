@@ -1,5 +1,6 @@
 image:
   repository: ghcr.io/esamulak/vehicle-simulator
+  tag: 7ed68afe68060383d783fc3caa2882ccfdc4ff1a
 
 env:
   RABBITMQ_HOST: rabbitmq
